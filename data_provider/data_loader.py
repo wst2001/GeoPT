@@ -162,6 +162,8 @@ class AirCraft(object):
         self.ntest = args.ntest
         self.normalize = args.normalize
         self.norm_type = args.norm_type
+        self.seed = getattr(args, "seed", 0)
+        self.data_seed = getattr(args, "data_seed", 0)
 
         # Validate norm_type
         if self.norm_type not in ["UnitTransformer", "UnitGaussianNormalizer"]:
@@ -173,7 +175,7 @@ class AirCraft(object):
         data_x = []
         data_y = []
         data_cond = []
-        rng = np.random.default_rng(seed=0)
+        rng = np.random.default_rng(seed=self.data_seed)
         for i in range(150):
             if full_mesh:
                 x = np.load(os.path.join(self.data_path, f"x_{i}.npy"))
@@ -208,10 +210,12 @@ class AirCraft(object):
             train_y = self.y_normalizer.encode(train_y)
             self.y_normalizer.cuda()
 
+        generator = torch.Generator().manual_seed(self.seed)
         train_loader = torch.utils.data.DataLoader(
             torch.utils.data.TensorDataset(train_pos, train_pos, train_cond, train_y),
             batch_size=self.batch_size,
-            shuffle=True)
+            shuffle=True,
+            generator=generator)
         test_loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(test_pos, test_pos, test_cond, test_y),
                                                   batch_size=self.batch_size,
                                                   shuffle=False)

@@ -169,6 +169,7 @@ cython_debug/
 !/checkpoints/config.json
 !/checkpoints/README.md
 /aircraft_npys
+/aircraft_npys_affine_v2
 /training_logs
 /car_crash_npys
 /dtchull_npys

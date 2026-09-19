@@ -86,7 +86,6 @@ def hf_download_subdir(
         allow_patterns=[f"{subdir}/**"],
         cache_dir=cache_dir,
         revision=revision,
-        resume_download=True,
     )
     return local_root
 

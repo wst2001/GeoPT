@@ -33,7 +33,6 @@ def hf_download_subdir(repo_id: str, subdir: str, repo_type: str = "dataset",
         allow_patterns=allow,
         cache_dir=cache_dir,
         revision=revision,
-        resume_download=True,
     )
     return local_root  # contains subdir inside
 

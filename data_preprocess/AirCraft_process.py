@@ -29,47 +29,33 @@ def hf_download_subdir(
         allow_patterns=[f"{subdir}/**"],
         cache_dir=cache_dir,
         revision=revision,
-        resume_download=True,
     )
     return local_root
 
 
 # ---------------- Preprocess logic ----------------
 def transform(pos: np.ndarray, normal: np.ndarray, target_length: float = 5.0) -> np.ndarray:
-    """
-    Keep your original transform behavior:
-      - concatenate pos + normal into (N,6)
-      - scale coords by target_length / x_extent
-      - center x by subtracting mean
-      - shift y by -min(y)
-      - center z by subtracting mid of min/max z (from original bounds)
-    """
+    """Normalize AirCraft geometry into the coordinate range used by GeoPT."""
     pos = np.asarray(pos, dtype=np.float64)
     normal = np.asarray(normal, dtype=np.float64)
 
-    new_data = np.zeros((pos.shape[0], 6), dtype=np.float64)
-    new_data[:, 0:3] = pos[:, 0:3]
-    new_data[:, 3:6] = normal[:, 0:3]
+    bound_max = np.max(pos[:, :3], axis=0)
+    bound_min = np.min(pos[:, :3], axis=0)
 
-    bound_max = np.max(new_data, axis=0)
-    bound_min = np.min(new_data, axis=0)
-
-    length = float(bound_max[0] - bound_min[0])  # x-extent
+    length = float(bound_max[0] - bound_min[0])
     if length <= 1e-12:
         raise RuntimeError(f"Degenerate x-extent: {length}")
 
     scale = float(target_length / length)
-    new_data[:, :3] *= scale
+    offset = np.array([
+        -scale * float(np.mean(pos[:, 0])),
+        -scale * float(bound_min[1]),
+        -scale * float((bound_min[2] + bound_max[2]) / 2.0),
+    ])
 
-    x_avg = float(np.mean(new_data[:, 0]))
-    new_data[:, 0] -= x_avg
-
-    # IMPORTANT: your original used bound_min from *pre-scale* bounds for y/z shift.
-    # To preserve exact behavior, we keep it. If you want fully consistent geometry,
-    # change to use scaled bounds.
-    new_data[:, 1] -= float(bound_min[1])
-    new_data[:, 2] -= float((bound_min[2] + bound_max[2]) / 2.0)
-
+    new_data = np.empty((pos.shape[0], 6), dtype=np.float64)
+    new_data[:, :3] = pos[:, :3] * scale + offset
+    new_data[:, 3:] = normal[:, :3]
     return new_data
 
 

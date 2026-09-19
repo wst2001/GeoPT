@@ -1,6 +1,6 @@
 python run.py \
 --gpu 0 \
---data_path ./aircraft_npys \
+--data_path ./aircraft_npys_affine_v2 \
 --loader AirCraft \
 --task steady_cond \
 --dynamics craft \
@@ -19,6 +19,8 @@ python run.py \
 --ntest 50 \
 --batch-size 1 \
 --epochs 200 \
+--seed 20260919 \
+--data_seed 0 \
 --eval 0 \
 --save_name craft_transolver_8layers_normal_cond
 

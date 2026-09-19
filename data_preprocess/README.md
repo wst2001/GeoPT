@@ -19,7 +19,7 @@ python data_preprocess/NASACRM_process.py \
 python data_preprocess/AirCraft_process.py \
   --hf_repo GeoPT/Downstream_Physics_Simulation \
   --hf_subdir AirCraft \
-  --outdir ./aircraft_npys \
+  --outdir ./aircraft_npys_affine_v2 \
   --pattern "*0.h5" \
   --seed 42
 ```

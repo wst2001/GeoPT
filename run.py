@@ -1,5 +1,6 @@
 import os
 import argparse
+import random
 import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import *
@@ -19,6 +20,8 @@ parser.add_argument('--scheduler', type=str, default='OneCycleLR',
                     help='learning rate scheduler, select from [OneCycleLR, CosineAnnealingLR, StepLR]')
 parser.add_argument('--step_size', type=int, default=100, help='step size for StepLR scheduler')
 parser.add_argument('--gamma', type=float, default=0.5, help='decay parameter for StepLR scheduler')
+parser.add_argument('--seed', type=int, default=0, help='training random seed')
+parser.add_argument('--data_seed', type=int, default=0, help='point sampling seed')
 
 ## data
 parser.add_argument('--data_path', type=str, default='./data', help='data folder, should change accordingly')
@@ -70,7 +73,22 @@ save_name = args.save_name
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
 
 
+def seed_everything(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+
+    import torch
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    print(f"[Seed] Using seed={seed}")
+
+
 def main():
+    seed_everything(args.seed)
 
     if args.task == 'GeoPT_finetune':
         from exp.GeoPT_finetune import Exp_Steady
