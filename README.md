@@ -59,9 +59,9 @@ pip install -r requirements.txt
 | 文件名 | 说明 |
 | --- | --- |
 | `checkpoints/GeoPT_8layers.pt` | **核心预训练权重**（约 15 MB，169 个张量），用于特征提取和所有下游微调 |
-| `checkpoints/aircraft_geopt_pretrained_transolver8.pt` | AirCraft 下游微调权重 |
-| `checkpoints/carcrash_geopt_pretrained_transolver8.pt` | CarCrash 下游微调权重 |
-| `checkpoints/dtchull_geopt_pretrained_transolver8.pt` | DTCHull 下游微调权重 |
+| `checkpoints/aircraft_geopt_pretrained_transolver8.pt` | AirCraft 下游微调权重（坐标归一化修复后 `affine_v2` 版，`out_dim=6`） |
+| `checkpoints/carcrash_geopt_pretrained_transolver8.pt` | CarCrash 下游微调权重（`out_dim=1`） |
+| `checkpoints/dtchull_geopt_pretrained_transolver8.pt` | DTCHull 下游微调权重（`out_dim=4`） |
 
 特征提取加载 `GeoPT_8layers.pt` 时会执行**严格权重校验**（169 个张量全部匹配），缺失或不匹配会直接报错。若需重新获取官方权重，可前往 [HuggingFace - GeoPT](https://huggingface.co/GeoPT)。
 

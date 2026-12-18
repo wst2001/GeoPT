@@ -161,11 +161,14 @@ cython_debug/
 
 /hf_data
 /docs
-# Ignore the checkpoints directory, but ship the small pre-trained encoder (15MB)
-# so feature extraction works out of the box. The downstream finetuned .pt files
-# stay out of the repo.
+# Ignore the checkpoints directory, but ship the pre-trained encoder (15MB) and
+# the three downstream GeoPT-finetuned checkpoints so both feature extraction
+# and downstream evaluation work out of the box.
 /checkpoints/*
 !/checkpoints/GeoPT_8layers.pt
+!/checkpoints/aircraft_geopt_pretrained_transolver8.pt
+!/checkpoints/carcrash_geopt_pretrained_transolver8.pt
+!/checkpoints/dtchull_geopt_pretrained_transolver8.pt
 !/checkpoints/config.json
 !/checkpoints/README.md
 /aircraft_npys
