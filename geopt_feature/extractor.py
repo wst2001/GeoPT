@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from typing import Optional, Sequence
 
 import numpy as np
@@ -30,6 +31,8 @@ class GeoPTFeatureExtractor:
 
     # ------------------------------------------------------------------ setup
     def _build_model(self):
+        if self.root not in sys.path:
+            sys.path.insert(0, self.root)
         from models.model_factory import get_model
 
         model = get_model(GEOPT_8LAYERS)

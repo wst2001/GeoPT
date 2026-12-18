@@ -5,6 +5,17 @@ import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import *
 
+def str2bool(v):
+    if isinstance(v, bool):
+        return v
+    val = str(v).strip().lower()
+    if val in ('1', 'true', 't', 'yes', 'y'):
+        return True
+    if val in ('0', 'false', 'f', 'no', 'n'):
+        return False
+    raise argparse.ArgumentTypeError(f'Boolean value expected, got {v!r}')
+
+
 parser = argparse.ArgumentParser('Fine-Tuning Neural Simulators')
 
 ## training
@@ -28,7 +39,8 @@ parser.add_argument('--data_path', type=str, default='./data', help='data folder
 parser.add_argument('--loader', type=str, default='airfoil', help='type of data loader')
 parser.add_argument('--ntrain', type=int, default=1000, help='training data numbers')
 parser.add_argument('--ntest', type=int, default=200, help='test data numbers')
-parser.add_argument('--normalize', type=bool, default=False, help='make normalization to output')
+parser.add_argument('--normalize', type=str2bool, default=False,
+                    help='make normalization to output (0/1 or true/false)')
 parser.add_argument('--norm_type', type=str, default='UnitTransformer',
                     help='dataset normalize type. select from [UnitTransformer, UnitGaussianNormalizer]')
 parser.add_argument('--geotype', type=str, default='unstructured',
@@ -38,8 +50,8 @@ parser.add_argument('--fun_dim', type=int, default=0, help='input observation di
 parser.add_argument('--out_dim', type=int, default=1, help='output observation dimension')
 
 ## task
-parser.add_argument('--task', type=str, default='steady',
-                    help='select from [steady, GeoPT_finetune]')
+parser.add_argument('--task', type=str, default='GeoPT_finetune',
+                    help='select from [GeoPT_finetune, steady_cond]')
 parser.add_argument('--dynamics', type=str, default='hull',
                     help='select from [hull, craft, drivAerml, nasa, crash]')
 ## models

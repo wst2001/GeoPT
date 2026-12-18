@@ -131,7 +131,21 @@ def main():
 
     extractor = GeoPTFeatureExtractor(cfg)
 
-    manifest = {'config': cfg.as_dict(), 'feature_dim': None, 'samples': []}
+    manifest_path = os.path.join(args.output, 'manifest.json')
+    existing_samples: dict[str, dict] = {}
+    existing_feature_dim = None
+    if os.path.isfile(manifest_path):
+        try:
+            with open(manifest_path, 'r') as f:
+                prev = json.load(f)
+            existing_feature_dim = prev.get('feature_dim')
+            for entry in prev.get('samples', []):
+                if isinstance(entry, dict) and 'name' in entry:
+                    existing_samples[entry['name']] = entry
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    manifest = {'config': cfg.as_dict(), 'feature_dim': existing_feature_dim, 'samples': []}
     pending: list[tuple[str, str, object]] = []
 
     def flush():
@@ -162,6 +176,18 @@ def main():
         out_path = os.path.join(args.output, f'{name}_features.npz')
         if os.path.exists(out_path) and not args.overwrite:
             print(f'  {name}: exists, skipping (use --overwrite to recompute)')
+            if name in existing_samples:
+                manifest['samples'].append(existing_samples[name])
+            else:
+                with np.load(out_path) as existing:
+                    feat_shape = existing['features'].shape
+                if manifest['feature_dim'] is None:
+                    manifest['feature_dim'] = int(feat_shape[1])
+                manifest['samples'].append({
+                    'name': name,
+                    'output': os.path.basename(out_path),
+                    'num_exported_points': int(feat_shape[0]),
+                })
             continue
 
         points, mask, normals, sdf = read_sample(path)
@@ -173,7 +199,6 @@ def main():
             flush()
     flush()
 
-    manifest_path = os.path.join(args.output, 'manifest.json')
     with open(manifest_path, 'w') as f:
         json.dump(manifest, f, indent=2)
     print(f'wrote {len(manifest["samples"])} feature files + {manifest_path}')
